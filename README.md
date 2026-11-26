@@ -117,14 +117,27 @@ Configure GA4 / Meta Pixel / Google Ads **inside GTM** using these dataLayer eve
 
 ## Deploying to Vercel
 
-1. Push the repo to GitHub → **Import** in Vercel (framework: Next.js; `vercel.json` sets the build command).
-2. **Storage → Neon Postgres** (Marketplace). This sets `DATABASE_URL`. Enable *preview branches* so previews get their own DB.
-   Pick the same region for Neon and Vercel Functions (Project → Settings → Functions).
-3. **Storage → Blob**. This sets `BLOB_READ_WRITE_TOKEN` (media storage + CDN, direct browser uploads for videos).
-4. Environment variables: `PAYLOAD_SECRET`, `NEXT_PUBLIC_GTM_ID`, `RESEND_API_KEY`, `EMAIL_FROM`, `ENQUIRY_NOTIFY_EMAIL`,
-   optional `GOOGLE_SITE_VERIFICATION`. Leave `NEXT_PUBLIC_SITE_URL` empty until a domain is bought.
-5. Deploy → open `/admin` → create the first admin user → add content.
-6. Later: add the custom domain in Vercel, set `NEXT_PUBLIC_SITE_URL=https://www.your-domain.com`, redeploy,
-   then submit `/sitemap.xml` in Google Search Console.
+**Live:** https://lanka-tours.vercel.app (Vercel project `lanka-tours`, GitHub `chathuwadev94/tourism`).
 
-Preview deployments are automatically `noindex` (robots meta + robots.txt). Only production is indexable.
+- Every push to `main` deploys production automatically; other branches get preview URLs (always `noindex`).
+- Build = `pnpm build:vercel` → `payload migrate` (applies committed migrations) → `next build`.
+- Services (Vercel → Storage): Neon Postgres `lanka-tours-db` and Blob store `lanka-tours-media`, both in Frankfurt
+  (`fra1`, same region as the functions, see `vercel.json`).
+- Env vars on Vercel: `DATABASE_URL` (Neon), `BLOB_READ_WRITE_TOKEN` (Blob), `PAYLOAD_SECRET` (sensitive),
+  `NEXT_PUBLIC_SITE_NAME`. Add later: `NEXT_PUBLIC_GTM_ID`, `RESEND_API_KEY`, `EMAIL_FROM`, `ENQUIRY_NOTIFY_EMAIL`,
+  `GOOGLE_SITE_VERIFICATION`.
+- `NEXT_PUBLIC_SITE_URL` is intentionally unset: canonical URLs/sitemap use Vercel's production domain and follow a
+  custom domain automatically once it is set as primary (Project → Domains).
+
+**Schema changes:** change collections/blocks → `pnpm migrate:create <name>` locally → commit the migration → push.
+
+**Running scripts against production** (e.g. seeding) — never put production values in `.env`/`.env.local`:
+
+```bash
+vercel env pull .env.vercel --environment=production   # git- and vercel-ignored
+( set -a; source .env.vercel; set +a; unset VERCEL_OIDC_TOKEN
+  NODE_ENV=production DATABASE_URL="$DATABASE_URL_UNPOOLED" PAYLOAD_SECRET=x pnpm payload migrate )
+```
+
+`NODE_ENV=production` is required: in development mode Payload auto-syncs the schema ("push") and marks the
+database, which would make later `payload migrate` runs stop at an interactive prompt.
