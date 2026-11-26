@@ -15,7 +15,8 @@ import { fileURLToPath } from 'url'
 import { getPayload, type Payload } from 'payload'
 
 const force = process.env.SEED_FORCE === 'true'
-const ctx = { disableRevalidate: true }
+// A NEW object per operation: Payload plugins (e.g. cloud storage) store per-operation state in `context`
+const ctx = () => ({ disableRevalidate: true })
 
 /* ---------------------------------- helpers -------------------------------- */
 
@@ -52,7 +53,7 @@ async function seedMedia(payload: Payload, file: string, alt: string, creditKey 
   const mimetype = file.endsWith('.webm') ? 'video/webm' : file.endsWith('.mp4') ? 'video/mp4' : 'image/jpeg'
   return payload.create({
     collection: 'media',
-    context: ctx,
+    context: ctx(),
     data: { alt, credit: c ? `Photo: ${c.author} · ${c.license} · Wikimedia Commons` : undefined },
     file: { data, mimetype, name: file, size: data.length },
   })
@@ -72,9 +73,9 @@ async function seed() {
   if (force) {
     payload.logger.info('Wiping content collections…')
     // Globals reference media/tours/offers (slide images are required) → detach before deleting
-    await payload.updateGlobal({ slug: 'site-settings', context: ctx, data: { defaultShareImage: null } })
+    await payload.updateGlobal({ slug: 'site-settings', context: ctx(), data: { defaultShareImage: null } })
     for (const collection of ['pages', 'reviews', 'enquiries', 'offers', 'tours', 'trip-types', 'destinations', 'media'] as const) {
-      await payload.delete({ collection, where: { id: { exists: true } }, context: ctx })
+      await payload.delete({ collection, where: { id: { exists: true } }, context: ctx() })
     }
   }
 
@@ -111,7 +112,7 @@ async function seed() {
   ]
   const types: Record<string, number> = {}
   for (const [order, t] of typeData.entries()) {
-    const doc = await payload.create({ collection: 'trip-types', context: ctx, data: { ...t, order, description: richText(t.summary) } })
+    const doc = await payload.create({ collection: 'trip-types', context: ctx(), data: { ...t, order, description: richText(t.summary) } })
     types[t.slug] = doc.id
   }
 
@@ -129,7 +130,7 @@ async function seed() {
   for (const d of destData) {
     const doc = await payload.create({
       collection: 'destinations',
-      context: ctx,
+      context: ctx(),
       data: {
         name: d.name,
         slug: d.slug,
@@ -154,7 +155,7 @@ async function seed() {
 
   const tour1 = await payload.create({
     collection: 'tours',
-    context: ctx,
+    context: ctx(),
     data: {
       _status: 'published',
       title: 'Classic Sri Lanka Round Trip: 10 Days',
@@ -206,7 +207,7 @@ async function seed() {
 
   const tour2 = await payload.create({
     collection: 'tours',
-    context: ctx,
+    context: ctx(),
     data: {
       _status: 'published',
       title: 'Wildlife & Safari Adventure: 7 Days',
@@ -246,7 +247,7 @@ async function seed() {
 
   const tour3 = await payload.create({
     collection: 'tours',
-    context: ctx,
+    context: ctx(),
     data: {
       _status: 'published',
       title: 'Romantic Honeymoon: Hills & Beaches, 12 Days',
@@ -277,7 +278,7 @@ async function seed() {
   })
 
   // Related tours
-  await payload.update({ collection: 'tours', id: tour1.id, context: ctx, data: { relatedTours: [tour2.id, tour3.id] } })
+  await payload.update({ collection: 'tours', id: tour1.id, context: ctx(), data: { relatedTours: [tour2.id, tour3.id] } })
 
   payload.logger.info('Creating reviews…')
   const reviews = [
@@ -303,14 +304,14 @@ async function seed() {
   for (const p of pages) {
     await payload.create({
       collection: 'pages',
-      context: ctx,
+      context: ctx(),
       data: { title: p.title, slug: p.slug, _status: 'published', layout: [{ blockType: 'content', content: p.content }] },
     })
   }
 
   await payload.updateGlobal({
     slug: 'site-settings',
-    context: ctx,
+    context: ctx(),
     data: {
       siteName: 'Lanka Tours',
       defaultShareImage: img.sigiriya.id,
@@ -342,13 +343,13 @@ async function seed() {
   ]
   const offers = []
   for (const [order, o] of offerData.entries()) {
-    offers.push(await payload.create({ collection: 'offers', context: ctx, data: { ...o, order, active: true } }))
+    offers.push(await payload.create({ collection: 'offers', context: ctx(), data: { ...o, order, active: true } }))
   }
 
   payload.logger.info('Building the home page…')
   const homePage = await payload.create({
     collection: 'pages',
-    context: ctx,
+    context: ctx(),
     data: {
       title: 'Home',
       slug: 'home',
@@ -470,7 +471,7 @@ async function seed() {
       collection: 'pages',
       id: homePage.id,
       locale,
-      context: ctx,
+      context: ctx(),
       data: {
         title: { fr: 'Accueil', de: 'Startseite', hi: 'होम' }[locale],
         _status: 'published',
@@ -498,7 +499,7 @@ async function seed() {
     })
     for (const [i, offer] of offers.entries()) {
       const [title, badge, priceNote, description] = t.offers[i]
-      await payload.update({ collection: 'offers', id: offer.id, locale, context: ctx, data: { title, badge, priceNote, description } })
+      await payload.update({ collection: 'offers', id: offer.id, locale, context: ctx(), data: { title, badge, priceNote, description } })
     }
   }
 
