@@ -1,0 +1,193 @@
+/*
+ * Admin theme: Directus-inspired look for the Payload admin.
+ * Purple accent, Inter font, light blue-grey navigation, soft rounded cards.
+ * Only CSS variables / light overrides are used so Payload upgrades stay safe.
+ */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --lt-primary: #6644ff;
+  --lt-primary-hover: #5233ea;
+  --lt-primary-soft: #f0ecff;
+  --lt-nav-bg: #f0f4f9;
+  --lt-border: #e4eaf1;
+  --style-radius-s: 6px;
+  --style-radius-m: 8px;
+  --style-radius-l: 12px;
+}
+
+html[data-theme='light'] {
+  --theme-bg: #ffffff;
+  --theme-text: #172940;
+  --theme-border-color: var(--lt-border);
+  --theme-input-bg: #ffffff;
+}
+
+/* ---------------------------------- Buttons --------------------------------- */
+.btn--style-primary {
+  --bg-color: var(--lt-primary);
+  --hover-bg: var(--lt-primary-hover);
+  --color: #fff;
+  --hover-color: #fff;
+}
+.btn--style-primary.btn--disabled {
+  --bg-color: #c9bfff;
+  --hover-bg: #c9bfff;
+}
+.btn {
+  border-radius: var(--style-radius-s);
+  font-weight: 600;
+}
+
+/* -------------------------------- Navigation -------------------------------- */
+html[data-theme='light'] .nav {
+  background: var(--lt-nav-bg);
+  border-color: var(--lt-border);
+}
+.nav-group__toggle {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8196b1;
+}
+.nav__link {
+  border-radius: var(--style-radius-s);
+  padding: 6px 10px !important;
+  margin: 1px 0;
+  font-weight: 500;
+  color: #4f5464;
+  transition: background 0.15s, color 0.15s;
+}
+.nav__link:hover {
+  background: #e4eaf1;
+  text-decoration: none !important;
+}
+.nav__link.active {
+  background: var(--lt-primary-soft);
+  color: var(--lt-primary);
+}
+.nav__link-indicator {
+  display: none;
+}
+
+/* ---------------------------- Forms, cards, tabs ---------------------------- */
+a {
+  color: inherit;
+}
+input:focus,
+textarea:focus,
+.react-select .rs__control--is-focused {
+  border-color: var(--lt-primary) !important;
+  box-shadow: 0 0 0 3px rgb(102 68 255 / 0.12) !important;
+}
+.card {
+  background: #fff;
+  border-radius: var(--style-radius-l);
+  border-color: var(--lt-border);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.card:hover {
+  border-color: var(--lt-primary);
+  box-shadow: 0 4px 14px rgb(23 41 64 / 0.06);
+}
+.tabs-field__tab-button--active,
+.doc-tab--active {
+  color: var(--lt-primary);
+  box-shadow: inset 0 -2px 0 var(--lt-primary);
+}
+
+/* Block drawer ("Add block"): Directus-like tiles with thumbnails */
+.blocks-drawer__block {
+  border-radius: var(--style-radius-l);
+  overflow: hidden;
+}
+.blocks-drawer__block:hover {
+  outline: 2px solid var(--lt-primary);
+}
+.blocks-field__row,
+.array-field__row {
+  border-radius: var(--style-radius-m);
+}
+
+/* Draft / published pills */
+.pill--style-success,
+.pill--status-published {
+  background: #e3f8ef;
+  color: #2ecda7;
+}
+
+/* ------------------------------ Content dashboard --------------------------- */
+.lt-dashboard {
+  padding-top: 32px;
+  padding-bottom: 48px;
+}
+.lt-dashboard__title {
+  font-size: 22px;
+  font-weight: 700;
+  margin: 0 0 4px;
+}
+.lt-dashboard__subtitle {
+  margin: 0 0 20px;
+  color: #6b7a90;
+}
+.lt-dashboard__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+.lt-dashboard__card {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 16px;
+  border: 1px solid var(--lt-border);
+  border-radius: var(--style-radius-l);
+  background: #fff;
+  text-decoration: none;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+.lt-dashboard__card:hover {
+  border-color: var(--lt-primary);
+  box-shadow: 0 6px 18px rgb(23 41 64 / 0.08);
+  transform: translateY(-1px);
+}
+.lt-dashboard__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--lt-primary-soft);
+  color: var(--lt-primary);
+  font-size: 18px;
+}
+.lt-dashboard__name {
+  font-weight: 600;
+  color: #172940;
+}
+.lt-dashboard__meta {
+  font-size: 12px;
+  color: #6b7a90;
+  margin-top: 2px;
+}
+.lt-dashboard__badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #ffe9e9;
+  color: #e35169;
+  font-size: 11px;
+  font-weight: 700;
+}
+.lt-dashboard__section {
+  margin: 28px 0 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8196b1;
+}

@@ -1,0 +1,258 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/typography';
+
+/*
+ * Design system driven by the CMS (Admin → Site settings → Design).
+ * The layout writes the chosen colours/fonts as CSS variables on <html>:
+ *   --brand-primary, --brand-sea, --brand-sand, --brand-deep, --brand-surface, --brand-ink,
+ *   --font-heading-family, --font-body-family, --font-script-family, --theme-radius-card, --theme-radius-btn
+ * Tailwind colour scales are derived from them with color-mix(), so `bg-primary-600`,
+ * `text-sea-700`, `bg-sand-100/50` … all follow the CMS without rebuilding CSS.
+ */
+@theme inline {
+  --color-primary-50: color-mix(in oklab, var(--brand-primary) 7%, white);
+  --color-primary-100: color-mix(in oklab, var(--brand-primary) 14%, white);
+  --color-primary-200: color-mix(in oklab, var(--brand-primary) 30%, white);
+  --color-primary-300: color-mix(in oklab, var(--brand-primary) 50%, white);
+  --color-primary-400: color-mix(in oklab, var(--brand-primary) 75%, white);
+  --color-primary-500: color-mix(in oklab, var(--brand-primary) 90%, white);
+  --color-primary-600: var(--brand-primary);
+  --color-primary-700: color-mix(in oklab, var(--brand-primary) 85%, black);
+  --color-primary-800: color-mix(in oklab, var(--brand-primary) 70%, black);
+  --color-primary-900: color-mix(in oklab, var(--brand-primary) 55%, black);
+
+  --color-sea-50: color-mix(in oklab, var(--brand-sea) 7%, white);
+  --color-sea-100: color-mix(in oklab, var(--brand-sea) 14%, white);
+  --color-sea-200: color-mix(in oklab, var(--brand-sea) 30%, white);
+  --color-sea-300: color-mix(in oklab, var(--brand-sea) 50%, white);
+  --color-sea-400: color-mix(in oklab, var(--brand-sea) 75%, white);
+  --color-sea-500: var(--brand-sea);
+  --color-sea-600: color-mix(in oklab, var(--brand-sea) 88%, black);
+  --color-sea-700: color-mix(in oklab, var(--brand-sea) 75%, black);
+
+  --color-sand-100: color-mix(in oklab, var(--brand-sand) 20%, white);
+  --color-sand-200: color-mix(in oklab, var(--brand-sand) 45%, white);
+  --color-sand-400: var(--brand-sand);
+  --color-sand-600: color-mix(in oklab, var(--brand-sand) 75%, black);
+
+  --color-deep: var(--brand-deep);
+  --color-deep-2: color-mix(in oklab, var(--brand-deep) 80%, var(--brand-sea));
+  --color-surface: var(--brand-surface);
+
+  /* Semantic colours that flip inside dark sections (see .tone-dark) */
+  --color-ink: var(--c-ink);
+  --color-ink-soft: var(--c-ink-soft);
+  --color-ink-muted: var(--c-ink-muted);
+  --color-card: var(--c-card);
+  --color-line: var(--c-line);
+  --color-accent: var(--c-accent);
+
+  --font-sans: var(--font-body-family), var(--font-devanagari, system-ui), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-heading-family), var(--font-devanagari, system-ui), ui-sans-serif, system-ui, sans-serif;
+  --font-script: var(--font-script-family), cursive;
+
+  --radius-card: var(--theme-radius-card);
+  --radius-btn: var(--theme-radius-btn);
+}
+
+/* Defaults (used if the CMS values are missing) */
+:root {
+  --brand-primary: #0f8a5f;
+  --brand-sea: #0794a8;
+  --brand-sand: #f2c879;
+  --brand-deep: #062f3a;
+  --brand-surface: #f4faf8;
+  --brand-ink: #0f2e2b;
+  --font-heading-family: ui-sans-serif;
+  --font-body-family: ui-sans-serif;
+  --font-script-family: cursive;
+  --theme-radius-card: 1.25rem;
+  --theme-radius-btn: 9999px;
+  --header-h: 4.5rem;
+
+  --c-ink: var(--brand-ink);
+  --c-ink-soft: color-mix(in oklab, var(--brand-ink) 82%, white);
+  --c-ink-muted: color-mix(in oklab, var(--brand-ink) 62%, white);
+  --c-card: #ffffff;
+  --c-line: color-mix(in oklab, var(--brand-ink) 10%, white);
+  --c-accent: var(--brand-primary);
+}
+
+/* Dark "deep ocean" sections: text/cards switch to light-on-dark automatically */
+.tone-dark {
+  --c-ink: #ffffff;
+  --c-ink-soft: rgb(255 255 255 / 0.88);
+  --c-ink-muted: rgb(255 255 255 / 0.7);
+  --c-card: rgb(255 255 255 / 0.06);
+  --c-line: rgb(255 255 255 / 0.14);
+  --c-accent: color-mix(in oklab, var(--brand-sea) 60%, white);
+  color: var(--c-ink);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+  body {
+    @apply bg-surface font-sans text-ink-soft antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display tracking-tight;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-primary-600;
+  }
+  /* Fixed header: push content down unless the page starts with a full-bleed hero */
+  main:not(:has([data-hero-top])) {
+    padding-top: var(--header-h);
+  }
+}
+
+@layer components {
+  /* Buttons */
+  .btn-primary {
+    @apply inline-flex items-center gap-2 rounded-btn bg-primary-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-primary-900/20 transition hover:-translate-y-px hover:bg-primary-700 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center gap-2 rounded-btn border border-line bg-card px-5 py-2.5 text-sm font-semibold text-ink transition hover:-translate-y-px hover:border-primary-300 hover:shadow-sm;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center gap-2 rounded-btn px-4 py-2.5 text-sm font-medium text-ink-muted transition hover:bg-primary-50 hover:text-ink;
+  }
+  /* Pill with a round arrow icon (hero / section CTAs) */
+  .btn-pill {
+    @apply inline-flex items-center gap-3 rounded-full py-1.5 pl-1.5 pr-6 text-sm font-semibold uppercase tracking-[0.12em] transition;
+  }
+  .btn-pill__icon {
+    @apply flex size-9 items-center justify-center rounded-full transition-transform group-hover:translate-x-0.5;
+  }
+  .arrow-circle {
+    @apply flex size-10 shrink-0 items-center justify-center rounded-full border border-line text-ink transition group-hover:border-primary-600 group-hover:bg-primary-600 group-hover:text-white;
+  }
+
+  .input {
+    @apply w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-600/20 aria-[invalid]:border-red-500;
+  }
+  .filter-label {
+    @apply flex flex-col gap-1 text-xs font-medium uppercase tracking-wide text-ink-muted;
+  }
+  .chip-checkbox span {
+    @apply inline-block cursor-pointer rounded-full border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-700 transition;
+  }
+  .chip-checkbox input:checked + span {
+    @apply border-primary-600 bg-primary-600 text-white;
+  }
+  .chip-checkbox input:focus-visible + span {
+    @apply outline-2 outline-offset-2 outline-primary-600;
+  }
+
+  /* Cards */
+  .card {
+    @apply relative overflow-hidden rounded-card bg-card ring-1 ring-line transition duration-300;
+  }
+  .card-hover {
+    @apply hover:-translate-y-1 hover:shadow-xl hover:shadow-deep/10;
+  }
+  .tone-dark .card {
+    @apply backdrop-blur-md;
+  }
+
+  /* Section eyebrow: ── LABEL ── */
+  .eyebrow {
+    @apply inline-flex items-center gap-3 text-xs font-bold uppercase tracking-[0.22em] text-accent;
+  }
+  .eyebrow::before,
+  .eyebrow::after {
+    content: '';
+    @apply h-px w-8 bg-current opacity-60;
+  }
+  .highlight {
+    @apply text-accent;
+  }
+
+  .img-placeholder {
+    @apply bg-gradient-to-br from-sea-600 via-primary-600 to-sand-400;
+  }
+  .lightbox-btn {
+    @apply absolute flex size-11 items-center justify-center rounded-full bg-white/10 text-2xl text-white hover:bg-white/20;
+  }
+  .hero-control {
+    @apply flex size-9 items-center justify-center rounded-full border border-white/40 bg-black/20 text-xl leading-none text-white backdrop-blur transition hover:bg-black/40;
+  }
+  .section-title {
+    @apply mb-4 font-display text-2xl font-bold text-ink sm:text-3xl;
+  }
+  .footer-heading {
+    @apply mb-3 text-xs font-bold uppercase tracking-[0.2em] text-white;
+  }
+  .footer-list {
+    @apply space-y-2 text-sm [&_a:hover]:text-white;
+  }
+}
+
+/* ------------------------------ Header states ------------------------------ */
+.site-header {
+  --header-fg: var(--brand-ink);
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  z-index: 40;
+  background: color-mix(in oklab, white 88%, transparent);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 1px 0 var(--c-line);
+  transition:
+    background-color 0.3s,
+    box-shadow 0.3s;
+}
+/* Transparent over a full-bleed hero until the visitor scrolls */
+body:has([data-hero-top]) .site-header:not([data-scrolled='true']) {
+  --header-fg: #ffffff;
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0.38), transparent);
+  backdrop-filter: none;
+  box-shadow: none;
+}
+.site-header[data-scrolled='true'] {
+  --header-fg: #ffffff;
+  background: color-mix(in oklab, var(--brand-deep) 84%, transparent);
+  box-shadow: 0 8px 30px rgb(0 0 0 / 0.12);
+}
+.header-fg {
+  color: var(--header-fg);
+}
+
+/* ------------------------------ Scroll reveal ------------------------------ */
+/* Only hidden while JS runs and animations are enabled in the CMS (no-JS = always visible) */
+@media (prefers-reduced-motion: no-preference) {
+  html.reveal-ready[data-animations='on'] .reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition:
+      opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1),
+      transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  html.reveal-ready[data-animations='on'] .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+  .animate-float-slow {
+    animation: float-slow 7s ease-in-out infinite;
+  }
+}
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
