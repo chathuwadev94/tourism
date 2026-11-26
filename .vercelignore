@@ -1,0 +1,12 @@
+# Files never uploaded by `vercel deploy` (the CLI does not read .gitignore)
+.env
+.env.*
+!.env.example
+.vercel
+.next
+node_modules
+media
+test-results
+playwright-report
+tsconfig.tsbuildinfo
+*.tmp.mjs
